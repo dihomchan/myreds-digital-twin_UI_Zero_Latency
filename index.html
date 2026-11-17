@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyREDS Digital Twin — Guardhouse & Kiosk UI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="light">
+  <!-- ================= TOP NAVIGATION BAR (GUARD PC) ================= -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <button class="nav-btn active" id="btn-home" onclick="switchView('guard-home')">
+        <span>⌂</span>
+        <span data-i18n="nav_home">HOME</span>
+      </button>
+
+      <button class="nav-btn" id="btn-history" onclick="switchView('guard-history')">
+        <span>🕒</span>
+        <span data-i18n="nav_history">HISTORY</span>
+      </button>
+
+      <!-- Bell Notification Icon next to History -->
+      <div class="bell-wrapper" id="bell-wrapper">
+        <button class="nav-btn bell-btn" id="btn-bell" onclick="toggleNotificationDrawer(event)">
+          <span>🔔</span>
+          <span data-i18n="nav_alerts">ALERTS</span>
+          <span class="bell-badge" id="bell-badge">3</span>
+        </button>
+
+        <!-- Dropdown Drawer for Overstay Alert & Resident Messages -->
+        <div class="notif-drawer hidden" id="notif-drawer" onclick="event.stopPropagation()">
+          <div class="notif-header">
+            <strong data-i18n="notif_title">NOTIFICATIONS & MESSAGES</strong>
+            <button class="btn-mini" onclick="closeNotificationDrawer()">✕</button>
+          </div>
+
+          <!-- 3.1 Overstay Alert (> 30 mins) -->
+          <div class="notif-section">
+            <div class="notif-sec-title">
+              <span data-i18n="overstay_title">⚠ NON-RESIDENT OVERSTAY (&gt;30 MINS)</span>
+              <button class="btn-mini" onclick="simulateOverstayAlert()" data-i18n="btn_test">+ TEST</button>
+            </div>
+            <div id="overstay-list" class="notif-list"></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- 3.2 Resident Messages -->
+          <div class="notif-section">
+            <div class="notif-sec-title">
+              <span data-i18n="res_msg_title">✉ RESIDENT MESSAGES TO GUARD PC</span>
+              <button class="btn-mini" onclick="simulateResidentMessage()" data-i18n="btn_sim">+ SIM</button>
+            </div>
+            <div id="resident-msg-list" class="notif-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="nav-btn nav-kiosk-switch" id="btn-to-kiosk" onclick="switchView('kiosk-view')">
+        <span>🖥</span>
+        <span data-i18n="nav_kiosk">KIOSK UI</span>
+      </button>
+    </div>
+
+    <div class="topbar-center">
+      <span class="brand-title">MyREDS DIGITAL TWIN</span>
+      <span class="brand-sub" data-i18n="brand_sub">TAMAN MUZAFFAR HEIGHTS — GATEHOUSE TERMINAL</span>
+    </div>
+
+    <div class="topbar-right">
+      <!-- Language Switcher (EN default, BM, ZH) -->
+      <select id="lang-select" class="top-select" onchange="changeLanguage(this.value)" aria-label="Language">
+        <option value="en">EN</option>
+        <option value="bm">BM</option>
+        <option value="zh">华语</option>
+      </select>
+
+      <!-- Day / Night Theme Toggle (Single-line fixed) -->
+      <button class="nav-btn theme-btn" id="btn-theme" onclick="toggleTheme()">
+        <span id="theme-icon">☀</span>
+        <span id="theme-label" data-i18n="theme_day">DAY</span>
+      </button>
+
+      <div class="live-clock" id="live-clock">00:00:00</div>
+    </div>
+  </header>
+
+  <!-- ================= VIEW 1: GUARDHOUSE HOME (LEFT CCTV, RIGHT VERIFICATION QUEUE) ================= -->
+  <main class="view-container active" id="guard-home">
+    <div class="a4-landscape-sheet">
+      <div class="sheet-header">
+        <div>
+          <h1 data-i18n="home_title">GUARDHOUSE CONTROL PANEL</h1>
+          <p class="subtitle" data-i18n="home_sub">LIVE MULTI-GATE CCTV SURVEILLANCE & VEHICLE VERIFICATION QUEUE</p>
+        </div>
+
+        <!-- Gate Barrier Controls (Open Barrier A & Open Barrier B) -->
+        <div class="status-pills">
+          <button class="barrier-ctrl-btn" id="btn-barrier-a" onclick="toggleBarrier('A')">
+            🚧 <span id="barrier-a-text">OPEN BARRIER A (CLOSED)</span>
+          </button>
+          <button class="barrier-ctrl-btn" id="btn-barrier-b" onclick="toggleBarrier('B')">
+            🚧 <span id="barrier-b-text">OPEN BARRIER B (CLOSED)</span>
+          </button>
+          <span class="pill pill-alert" id="top-overstay-pill">OVERSTAY: 1</span>
+        </div>
+      </div>
+
+      <div class="home-two-col">
+        <!-- LEFT SIDE: LIVE MULTI-GATE CCTV MONITOR (R4) -->
+        <section class="panel cctv-panel">
+          <div class="panel-header">
+            <h2 data-i18n="cctv_heading">4. LIVE MULTI-GATE CCTV MONITOR</h2>
+            <span class="hint" data-i18n="cctv_hint">CLICK FEED TO ENLARGE & ZOOM PLATE</span>
+          </div>
+
+          <div class="cctv-grid">
+            <!-- CAM 1 -->
+            <div class="cctv-card" onclick="openCctvModal('CAM 01 — MAIN ENTRY LANE', '')">
+              <div class="cctv-overlay-top">
+                <span class="rec-dot">● REC</span>
+                <span>CAM 01: ENTRY</span>
+              </div>
+              <!-- Paste your online video URL in <source src="..."> -->
+              <video class="cctv-video" autoplay loop muted playsinline>
+                <source src="" type="video/mp4" />
+              </video>
+              <div class="video-placeholder">
+                <p data-i18n="video_slot_1">[ CCTV SLOT 1: PASTE ONLINE .MP4 URL ]</p>
+                <small data-i18n="video_click_zoom">Click to Enlarge & Plate Zoom</small>
+              </div>
+              <div class="cctv-overlay-bottom">
+                <span>ANPR: <strong>JUV 8821</strong> [DELIVERY]</span>
+                <span>ZOOM 🔍</span>
+              </div>
+            </div>
+
+            <!-- CAM 2 -->
+            <div class="cctv-card" onclick="openCctvModal('CAM 02 — RESIDENT LANE', '')">
+              <div class="cctv-overlay-top">
+                <span class="rec-dot">● REC</span>
+                <span>CAM 02: RESIDENT</span>
+              </div>
+              <video class="cctv-video" autoplay loop muted playsinline>
+                <source src="" type="video/mp4" />
+              </video>
+              <div class="video-placeholder">
+                <p data-i18n="video_slot_2">[ CCTV SLOT 2: PASTE ONLINE .MP4 URL ]</p>
+                <small data-i18n="video_click_zoom">Click to Enlarge & Plate Zoom</small>
+              </div>
+              <div class="cctv-overlay-bottom">
+                <span>ANPR: <strong>VBN 4012</strong> [RESIDENT]</span>
+                <span>ZOOM 🔍</span>
+              </div>
+            </div>
+
+            <!-- CAM 3 -->
+            <div class="cctv-card" onclick="openCctvModal('CAM 03 — MAIN EXIT LANE', '')">
+              <div class="cctv-overlay-top">
+                <span class="rec-dot">● REC</span>
+                <span>CAM 03: EXIT</span>
+              </div>
+              <video class="cctv-video" autoplay loop muted playsinline>
+                <source src="" type="video/mp4" />
+              </video>
+              <div class="video-placeholder">
+                <p data-i18n="video_slot_3">[ CCTV SLOT 3: PASTE ONLINE .MP4 URL ]</p>
+                <small data-i18n="video_click_zoom">Click to Enlarge & Plate Zoom</small>
+              </div>
+              <div class="cctv-overlay-bottom">
+                <span>LANE CLEAR</span>
+                <span>ZOOM 🔍</span>
+              </div>
+            </div>
+
+            <!-- CAM 4 -->
+            <div class="cctv-card" onclick="openCctvModal('CAM 04 — KIOSK & RIDER BAY', '')">
+              <div class="cctv-overlay-top">
+                <span class="rec-dot">● REC</span>
+                <span>CAM 04: KIOSK BAY</span>
+              </div>
+              <video class="cctv-video" autoplay loop muted playsinline>
+                <source src="" type="video/mp4" />
+              </video>
+              <div class="video-placeholder">
+                <p data-i18n="video_slot_4">[ CCTV SLOT 4: PASTE ONLINE .MP4 URL ]</p>
+                <small data-i18n="video_click_zoom">Click to Enlarge & Plate Zoom</small>
+              </div>
+              <div class="cctv-overlay-bottom">
+                <span>KIOSK STANDBY</span>
+                <span>ZOOM 🔍</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT SIDE: VEHICLE VERIFICATION QUEUE (EDITABLE PLATE, CATEGORY, UNIT) + QUICK ENTRY -->
+        <section class="panel queue-panel">
+          <div class="panel-header">
+            <h2 data-i18n="queue_heading">1. VEHICLE VERIFICATION QUEUE</h2>
+            <span class="badge" data-i18n="editable_badge">EDITABLE BEFORE APPROVE</span>
+          </div>
+
+          <!-- Editable Verification Queue List -->
+          <div id="verification-queue-list" class="verification-queue-list">
+            <!-- Populated & editable via JS -->
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Manual Guard PC Entry Form (1.1 & 1.1.1) - Contractor Removed -->
+          <div class="manual-entry-box">
+            <h3 data-i18n="manual_heading">+ MANUAL GUARD PC RECORD (VISITOR / RIDER)</h3>
+            <form id="manual-verify-form" class="compact-form" onsubmit="handleManualVerify(event)">
+              <div class="compact-row">
+                <input type="text" id="pc-plate" data-i18n-placeholder="ph_pc_plate" placeholder="Plate No. (e.g. JUV 8821)" required />
+                <select id="pc-category">
+                  <option value="Delivery Rider" data-i18n="cat_rider">Delivery Rider</option>
+                  <option value="E-Hailing" data-i18n="cat_ehail">E-Hailing</option>
+                  <option value="Visitor" data-i18n="cat_visitor">Visitor</option>
+                  <option value="Resident" data-i18n="cat_resident">Resident</option>
+                </select>
+              </div>
+              <div class="compact-row">
+                <input type="text" id="pc-unit" data-i18n-placeholder="ph_pc_unit" placeholder="Destination Unit (e.g. No. 18, MH3)" required />
+                <input type="text" id="pc-visitor-info" data-i18n-placeholder="ph_pc_visitor" placeholder="Visitor Name / IC Last 4" />
+              </div>
+              <button type="submit" class="btn-primary" data-i18n="btn_record_verify">RECORD & VERIFY ENTRY</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= VIEW 2: VEHICLE ENTRY & EXIT HISTORY (CLOCK ICON) ================= -->
+  <main class="view-container" id="guard-history">
+    <div class="a4-landscape-sheet">
+      <div class="sheet-header">
+        <div>
+          <h1 data-i18n="hist_title">VEHICLE ENTRY & EXIT HISTORY</h1>
+          <p class="subtitle" data-i18n="hist_sub">RESIDENT & NON-RESIDENT MOVEMENT LOGS WITH SEARCH & FILTER</p>
+        </div>
+        <button class="btn-secondary" onclick="switchView('guard-home')" data-i18n="btn_back_home">← BACK TO HOME</button>
+      </div>
+
+      <!-- 2.1.1 Search & Filter Bar (Translated & Contractor Removed) -->
+      <div class="filter-bar">
+        <input type="text" id="search-plate" data-i18n-placeholder="ph_search_plate" placeholder="Search Plate No. or Unit..." oninput="renderHistoryTable()" />
+        <select id="filter-category" onchange="renderHistoryTable()">
+          <option value="ALL" data-i18n="opt_all_cat">All Categories</option>
+          <option value="Resident" data-i18n="cat_resident">Resident</option>
+          <option value="Delivery Rider" data-i18n="cat_rider">Delivery Rider</option>
+          <option value="E-Hailing" data-i18n="cat_ehail">E-Hailing</option>
+          <option value="Visitor" data-i18n="cat_visitor">Visitor</option>
+        </select>
+        <select id="filter-status" onchange="renderHistoryTable()">
+          <option value="ALL" data-i18n="opt_all_stat">All Status</option>
+          <option value="INSIDE" data-i18n="stat_inside">Inside Premise</option>
+          <option value="OVERSTAY" data-i18n="stat_overstay">Overstay (&gt;30m)</option>
+          <option value="EXITED" data-i18n="stat_exited">Exited</option>
+        </select>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="minimal-table">
+          <thead>
+            <tr>
+              <th>LOG ID</th>
+              <th data-i18n="th_plate">PLATE NO.</th>
+              <th data-i18n="th_cat">CATEGORY</th>
+              <th data-i18n="th_unit">UNIT / INFO</th>
+              <th data-i18n="th_in">ENTRY TIME</th>
+              <th data-i18n="th_out">EXIT TIME</th>
+              <th data-i18n="th_dur">DURATION</th>
+              <th data-i18n="th_stat">STATUS</th>
+              <th data-i18n="th_act">ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= VIEW 3: MALAYSIA STANDARD OUTDOOR KIOSK UI (PORTRAIT BOUNDARY) ================= -->
+  <main class="view-container kiosk-outer-bg" id="kiosk-view">
+    <!-- Malaysian Kiosk Hardware Boundary (21.5" / 24" Portrait Touchscreen Bezel Frame) -->
+    <div class="my-kiosk-hardware-boundary">
+      <div class="kiosk-bezel-top">
+        <span>MY-KIOSK-24P • OUTDOOR TOUCH TERMINAL</span>
+        <div class="kiosk-bezel-controls">
+          <button class="btn-mini" onclick="toggleTheme()" id="kiosk-theme-btn">☀ / ☾</button>
+          <button class="btn-kiosk-return" onclick="switchView('guard-home')" data-i18n="btn_to_pc">⇄ GUARD PC</button>
+        </div>
+      </div>
+
+      <div class="kiosk-screen">
+        <div class="kiosk-screen-header">
+          <span class="kiosk-tag">MyREDS GATE ACCESS</span>
+          <h2 data-i18n="kiosk_welcome">WELCOME TO TAMAN MUZAFFAR HEIGHTS</h2>
+          <p data-i18n="kiosk_instr">Self-Service Registration for Riders, E-Hailing & Visitors</p>
+        </div>
+
+        <form id="kiosk-form" class="kiosk-form" onsubmit="handleKioskSubmit(event)">
+          <!-- Step 1: Category (Contractor Deleted, Larger Buttons & Words) -->
+          <div class="kiosk-step-block">
+            <label class="kiosk-step-label" data-i18n="kiosk_step1">1. SELECT RIDER / VISITOR CATEGORY</label>
+            <div class="kiosk-cat-grid">
+              <button type="button" class="kiosk-cat-btn active" data-val="Delivery Rider" onclick="selectKioskCategory(this)">
+                <span class="kiosk-cat-icon">🛵</span>
+                <span class="kiosk-cat-text" data-i18n="cat_rider">DELIVERY RIDER</span>
+              </button>
+              <button type="button" class="kiosk-cat-btn" data-val="E-Hailing" onclick="selectKioskCategory(this)">
+                <span class="kiosk-cat-icon">🚗</span>
+                <span class="kiosk-cat-text" data-i18n="cat_ehail">E-HAILING</span>
+              </button>
+              <button type="button" class="kiosk-cat-btn" data-val="Visitor" onclick="selectKioskCategory(this)">
+                <span class="kiosk-cat-icon">👤</span>
+                <span class="kiosk-cat-text" data-i18n="cat_visitor">VISITOR</span>
+              </button>
+            </div>
+            <input type="hidden" id="kiosk-category" value="Delivery Rider" />
+          </div>
+
+          <!-- Step 2: Plate Number -->
+          <div class="kiosk-step-block">
+            <label class="kiosk-step-label" for="kiosk-plate" data-i18n="kiosk_step2">2. ENTER VEHICLE PLATE NUMBER</label>
+            <input type="text" id="kiosk-plate" class="kiosk-big-input" data-i18n-placeholder="ph_kiosk_plate" placeholder="e.g. JUV 8821" required />
+          </div>
+
+          <!-- Step 3: Destination Unit -->
+          <div class="kiosk-step-block">
+            <label class="kiosk-step-label" for="kiosk-unit" data-i18n="kiosk_step3">3. ENTER DESTINATION HOUSE / UNIT NO.</label>
+            <input type="text" id="kiosk-unit" class="kiosk-big-input" data-i18n-placeholder="ph_kiosk_unit" placeholder="e.g. No. 18, Jalan MH 3" required />
+          </div>
+
+          <button type="submit" class="kiosk-submit-btn" data-i18n="kiosk_submit">VERIFY & REQUEST ENTRY</button>
+        </form>
+
+        <div id="kiosk-feedback" class="kiosk-feedback hidden"></div>
+
+        <!-- Bottom Language Buttons inside Kiosk Screen (EN / BM / 华语) -->
+        <div class="kiosk-bottom-lang-bar">
+          <span class="kiosk-lang-caption" data-i18n="kiosk_choose_lang">SELECT LANGUAGE:</span>
+          <div class="kiosk-lang-btn-group">
+            <button type="button" class="kiosk-lang-btn active" data-lang="en" onclick="changeLanguage('en')">ENGLISH</button>
+            <button type="button" class="kiosk-lang-btn" data-lang="bm" onclick="changeLanguage('bm')">BAHASA MELAYU</button>
+            <button type="button" class="kiosk-lang-btn" data-lang="zh" onclick="changeLanguage('zh')">华语</button>
+          </div>
+        </div>
+
+        <div class="kiosk-footer-rule" data-i18n="kiosk_rule">
+          ⚠ Maximum non-resident stay is 30 minutes. Overstay triggers guardhouse alert.
+        </div>
+      </div>
+
+      <div class="kiosk-bezel-bottom">
+        <span>[ ANPR CAMERA SENSOR ]</span>
+        <span>[ INTERCOM ]</span>
+        <span>[ QR / MYKAD READER ]</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= CCTV ENLARGE & PLATE ZOOM MODAL (R4.1.1) ================= -->
+  <div class="modal-backdrop hidden" id="cctv-modal" onclick="closeCctvModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 id="modal-cam-title">CAM 01 — ENLARGED VIEW</h3>
+        <div class="zoom-controls">
+          <label for="zoom-range">ZOOM: <span id="zoom-val">1.0x</span></label>
+          <input type="range" id="zoom-range" min="1" max="3" step="0.1" value="1" oninput="updateZoom(this.value)" />
+          <button class="btn-mini" onclick="resetZoom()">RESET</button>
+          <button class="btn-close" onclick="closeCctvModal()">✕ CLOSE</button>
+        </div>
+      </div>
+      <div class="modal-video-stage" id="modal-video-stage" onmousemove="panZoom(event)">
+        <div class="zoom-target" id="zoom-target">
+          <video id="modal-video" autoplay loop muted playsinline></video>
+          <div class="modal-placeholder-box" id="modal-placeholder-box">
+            <p class="plate-mockup">JUV 8821</p>
+            <p>MOVE MOUSE OVER FEED TO INSPECT PLATE • USE SLIDER TO ZOOM (1.0x – 3.0x)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

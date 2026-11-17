@@ -1,0 +1,858 @@
+/* ==========================================================================
+   MyREDS Digital Twin — Day (White Default) & Night (Dark) High-Contrast Theme
+   ========================================================================== */
+:root {
+  --bg-page: #e5e5e5;
+  --bg-sheet: #ffffff;
+  --bg-panel: #f9f9f9;
+  --bg-card: #ffffff;
+  --bg-input: #ffffff;
+  --ink-primary: #000000;
+  --ink-secondary: #333333;
+  --border-color: #000000;
+  --shadow-color: #000000;
+  --btn-primary-bg: #000000;
+  --btn-primary-ink: #ffffff;
+  --table-stripe: #f2f2f2;
+  --font-main: Arial, Helvetica, sans-serif;
+}
+
+/* Night Mode (Dark Theme) */
+body[data-theme="dark"] {
+  --bg-page: #0a0a0a;
+  --bg-sheet: #141414;
+  --bg-panel: #1c1c1c;
+  --bg-card: #242424;
+  --bg-input: #121212;
+  --ink-primary: #f5f5f5;
+  --ink-secondary: #bbbbbb;
+  --border-color: #e0e0e0;
+  --shadow-color: #000000;
+  --btn-primary-bg: #ffffff;
+  --btn-primary-ink: #000000;
+  --table-stripe: #202020;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-main);
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* ================= TOPBAR NAVIGATION ================= */
+.topbar {
+  background: #000000;
+  color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 18px;
+  border-bottom: 2px solid var(--border-color);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  gap: 10px;
+}
+
+.topbar-left, .topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.nav-btn {
+  background: #1a1a1a;
+  color: #ffffff;
+  border: 1px solid #666666;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap; /* Prevents Day/Night Chinese text from wrapping into 2 lines */
+  flex-shrink: 0;
+}
+
+.theme-btn {
+  min-width: 78px;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.nav-btn:hover {
+  background: #333333;
+  border-color: #ffffff;
+}
+
+.nav-btn.active {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+}
+
+.nav-kiosk-switch {
+  border: 1px dashed #ffffff;
+}
+
+.top-select {
+  background: #1a1a1a;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  width: auto !important;
+  flex-shrink: 0;
+}
+
+.topbar-center {
+  text-align: center;
+}
+
+.brand-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+.brand-sub {
+  font-size: 10px;
+  color: #cccccc;
+}
+
+.live-clock {
+  font-family: monospace;
+  font-size: 14px;
+  font-weight: bold;
+  border: 1px solid #ffffff;
+  padding: 5px 8px;
+  white-space: nowrap;
+}
+
+/* ================= BELL NOTIFICATION DRAWER (R3.1 & R3.2) ================= */
+.bell-wrapper {
+  position: relative;
+}
+
+.bell-badge {
+  background: #ffffff;
+  color: #000000;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+
+.notif-drawer {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  width: 390px;
+  background: var(--bg-sheet);
+  color: var(--ink-primary);
+  border: 2px solid var(--border-color);
+  box-shadow: 6px 6px 0px #000000;
+  padding: 12px;
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notif-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--border-color);
+  padding-bottom: 6px;
+  font-size: 13px;
+}
+
+.notif-sec-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+/* ================= VIEW CONTAINERS & A4 LANDSCAPE SHEET ================= */
+.view-container {
+  display: none;
+  padding: 20px;
+  flex: 1;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.view-container.active {
+  display: flex;
+}
+
+/* Kiosk outer background stays fixed regardless of Day/Night theme */
+.kiosk-outer-bg {
+  background-color: #d6d6d6 !important;
+}
+
+.a4-landscape-sheet {
+  width: 100%;
+  max-width: 1420px;
+  min-height: 800px;
+  background: var(--bg-sheet);
+  border: 2px solid var(--border-color);
+  box-shadow: 8px 8px 0px var(--shadow-color);
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--border-color);
+  padding-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sheet-header h1 {
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.subtitle {
+  font-size: 11px;
+  color: var(--ink-secondary);
+  margin-top: 2px;
+}
+
+.status-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pill {
+  border: 1px solid var(--border-color);
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: bold;
+  background: var(--bg-card);
+  white-space: nowrap;
+}
+
+.pill-alert {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+}
+
+/* Barrier A & B Interactive Control Buttons on PC */
+.barrier-ctrl-btn {
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  border: 2px solid var(--border-color);
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.barrier-ctrl-btn:hover {
+  opacity: 0.85;
+}
+
+.barrier-ctrl-btn.is-open {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+}
+
+/* ================= HOME 2-COLUMN LAYOUT: LEFT CCTV, RIGHT QUEUE ================= */
+.home-two-col {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  flex: 1;
+}
+
+.panel {
+  border: 1px solid var(--border-color);
+  background: var(--bg-panel);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 8px;
+}
+
+.panel-header h2 {
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.hint, .badge {
+  font-size: 10px;
+  font-weight: bold;
+  border: 1px solid var(--border-color);
+  padding: 2px 6px;
+  background: var(--bg-card);
+}
+
+/* ================= CCTV GRID (LEFT) ================= */
+.cctv-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  flex: 1;
+}
+
+.cctv-card {
+  position: relative;
+  background: #111111;
+  color: #ffffff;
+  border: 2px solid var(--border-color);
+  min-height: 225px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.cctv-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.video-placeholder {
+  position: relative;
+  z-index: 2;
+  margin: auto;
+  text-align: center;
+  padding: 12px;
+  border: 1px dashed #999999;
+  background: rgba(0, 0, 0, 0.78);
+  font-size: 11px;
+}
+
+.cctv-overlay-top, .cctv-overlay-bottom {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 8px;
+  background: rgba(0, 0, 0, 0.85);
+  font-size: 11px;
+  font-family: monospace;
+}
+
+/* ================= EDITABLE VEHICLE VERIFICATION QUEUE (RIGHT) ================= */
+.verification-queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 390px;
+  overflow-y: auto;
+}
+
+.queue-edit-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.queue-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.queue-edit-fields {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 1.1fr;
+  gap: 6px;
+}
+
+.queue-edit-fields input,
+.queue-edit-fields select,
+input[type="text"],
+select {
+  border: 1px solid var(--border-color);
+  background: var(--bg-input);
+  color: var(--ink-primary);
+  padding: 7px 8px;
+  font-size: 12px;
+  font-weight: bold;
+  width: 100%;
+}
+
+.queue-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.manual-entry-box h3 {
+  font-size: 12px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.compact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.compact-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* ================= BUTTONS ================= */
+.btn-primary {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+  border: 2px solid var(--border-color);
+  padding: 10px;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-color);
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-mini {
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-color);
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-approve {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+  border: 1px solid var(--border-color);
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.divider {
+  border-top: 1px solid var(--border-color);
+}
+
+.item-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  padding: 8px;
+  font-size: 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.item-card.overstay {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+}
+
+/* ================= HISTORY TABLE ================= */
+.filter-bar {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 10px;
+}
+
+.table-wrapper {
+  border: 1px solid var(--border-color);
+  overflow-x: auto;
+  flex: 1;
+}
+
+.minimal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.minimal-table th, .minimal-table td {
+  border: 1px solid var(--border-color);
+  padding: 9px 10px;
+  text-align: left;
+}
+
+.minimal-table th {
+  background: #000000;
+  color: #ffffff;
+}
+
+.minimal-table tr:nth-child(even) {
+  background: var(--table-stripe);
+}
+
+.status-tag {
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: bold;
+  border: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.status-tag.overstay {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+}
+
+/* ================= MALAYSIAN KIOSK DIMENSION BOUNDARY (PORTRAIT 9:16 BEZEL) ================= */
+.my-kiosk-hardware-boundary {
+  width: 540px;               /* Scaled Malaysian 24-inch Portrait Kiosk Frame */
+  max-width: 100%;
+  min-height: 890px;
+  border: 10px solid #000000; /* Physical Kiosk Metal Bezel Boundary */
+  border-radius: 14px;
+  background: var(--bg-sheet);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.kiosk-bezel-top, .kiosk-bezel-bottom {
+  background: #000000;
+  color: #ffffff;
+  padding: 10px 14px;
+  font-size: 11px;
+  font-family: monospace;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.kiosk-bezel-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-kiosk-return {
+  background: #ffffff;
+  color: #000000;
+  border: none;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.kiosk-screen {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  flex: 1;
+}
+
+.kiosk-screen-header {
+  border-bottom: 2px solid var(--border-color);
+  padding-bottom: 10px;
+}
+
+.kiosk-tag {
+  display: inline-block;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+  font-size: 10px;
+  font-weight: 900;
+  padding: 3px 8px;
+  margin-bottom: 6px;
+}
+
+.kiosk-screen-header h2 {
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.kiosk-screen-header p {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  margin-top: 3px;
+}
+
+.kiosk-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.kiosk-step-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kiosk-step-label {
+  font-size: 14px;
+  font-weight: 900;
+}
+
+/* 3 Large Kiosk Category Buttons with Bigger Text */
+.kiosk-cat-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.kiosk-cat-btn {
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  border: 3px solid var(--border-color);
+  padding: 18px 20px;
+  font-size: 20px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  letter-spacing: 0.5px;
+  transition: transform 0.1s ease;
+}
+
+.kiosk-cat-icon {
+  font-size: 24px;
+}
+
+.kiosk-cat-text {
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.kiosk-cat-btn.active {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+}
+
+.kiosk-big-input {
+  padding: 14px !important;
+  font-size: 18px !important;
+  border: 2px solid var(--border-color) !important;
+  text-transform: uppercase;
+}
+
+.kiosk-submit-btn {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+  border: 2px solid var(--border-color);
+  padding: 16px;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+.kiosk-feedback {
+  border: 2px solid var(--border-color);
+  background: var(--bg-panel);
+  padding: 10px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+/* Bottom Language Buttons Bar inside Kiosk */
+.kiosk-bottom-lang-bar {
+  margin-top: auto;
+  border-top: 1px solid var(--border-color);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kiosk-lang-caption {
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.kiosk-lang-btn-group {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 8px;
+}
+
+.kiosk-lang-btn {
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  border: 2px solid var(--border-color);
+  padding: 10px 6px;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  text-align: center;
+}
+
+.kiosk-lang-btn.active {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+}
+
+.kiosk-footer-rule {
+  border: 1px solid var(--border-color);
+  padding: 9px;
+  font-size: 11px;
+  background: var(--bg-panel);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ================= CCTV MODAL ================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 200;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.modal-content {
+  background: var(--bg-sheet);
+  border: 3px solid var(--border-color);
+  width: 100%;
+  max-width: 920px;
+}
+
+.modal-header {
+  background: #000000;
+  color: #ffffff;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.zoom-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.btn-close {
+  background: #ffffff;
+  color: #000000;
+  border: none;
+  padding: 4px 9px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.modal-video-stage {
+  height: 460px;
+  background: #111111;
+  overflow: hidden;
+  cursor: crosshair;
+}
+
+.zoom-target {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: transform 0.08s ease-out;
+}
+
+.zoom-target video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.modal-placeholder-box {
+  text-align: center;
+  color: #ffffff;
+  padding: 20px;
+  border: 2px dashed #ffffff;
+}
+
+.plate-mockup {
+  font-family: monospace;
+  font-size: 44px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  background: #000000;
+  color: #ffffff;
+  border: 3px solid #ffffff;
+  padding: 10px 22px;
+  margin-bottom: 10px;
+  display: inline-block;
+}
