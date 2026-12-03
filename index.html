@@ -107,6 +107,37 @@
         </div>
       </div>
 
+      <!-- MAP-BASED VEHICLE MONITORING -->
+      <section class="panel map-panel">
+        <div class="panel-header">
+          <h2>2. RESIDENTIAL MAP & VEHICLE LOCATIONS</h2>
+          <span class="hint">SELECT A VEHICLE MARKER TO VIEW DETAILS</span>
+        </div>
+        <div class="map-dashboard">
+          <div>
+            <div class="residence-map" id="residence-map" aria-label="Schematic residential map with gate and vehicle markers">
+              <div class="map-block b1">RESIDENTIAL AREA A</div>
+              <div class="map-block b2">RESIDENTIAL AREA B</div>
+              <div class="map-block b3">RESIDENTIAL AREA C</div>
+              <div class="map-block b4">RESIDENTIAL AREA D</div>
+              <div class="map-road horizontal"></div><div class="map-road vertical"></div><div class="map-road cross"></div>
+              <span class="map-gate gate-a">GATE A</span><span class="map-gate gate-b">GATE B</span><span class="map-gate exit-gate">EXIT</span>
+              <div id="map-vehicle-markers"></div>
+            </div>
+            <div class="map-legend">
+              <span><i class="legend-dot" style="background:#d97706"></i> Pending</span>
+              <span><i class="legend-dot" style="background:#16834a"></i> Inside</span>
+              <span><i class="legend-dot" style="background:#c62828"></i> Overstay</span>
+              <span><i class="legend-dot" style="background:#64748b"></i> Exited</span>
+            </div>
+          </div>
+          <aside class="map-side" id="map-vehicle-details">
+            <h3>VEHICLE DETAILS</h3>
+            <p class="map-empty">Select a vehicle marker on the map to view its plate number, category, destination and status.</p>
+          </aside>
+        </div>
+      </section>
+
       <div class="home-two-col">
         <!-- LEFT SIDE: LIVE MULTI-GATE CCTV MONITOR (R4) -->
         <section class="panel cctv-panel">
