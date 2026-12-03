@@ -279,6 +279,7 @@ function changeLanguage(lang) {
   updateThemeButtonText();
   updateBarrierButtonsText();
   renderVerificationQueue();
+  renderVehicleMap();
   renderNotifications();
   renderHistoryTable();
 }
@@ -435,6 +436,61 @@ document.addEventListener("click", (event) => {
   }
 });
 
+// ================= MAP-BASED VEHICLE MONITORING =================
+let selectedMapVehicleId = null;
+function getMapVehicles() {
+  const pending = verificationQueue.map((item) => ({
+    id: item.id, plate: item.plate, category: item.category, unit: item.unit,
+    status: "PENDING", source: item.source, time: item.time
+  }));
+  const logged = vehicleLogs.map((item) => ({
+    id: item.id, plate: item.plate, category: item.category, unit: item.unit,
+    status: item.status, entryTime: item.entryTime, exitTime: item.exitTime
+  }));
+  return [...pending, ...logged];
+}
+
+function renderVehicleMap() {
+  const markerLayer = document.getElementById("map-vehicle-markers");
+  if (!markerLayer) return;
+  const vehicles = getMapVehicles();
+  markerLayer.innerHTML = "";
+  if (!vehicles.some((v) => v.id === selectedMapVehicleId)) selectedMapVehicleId = vehicles[0]?.id || null;
+  vehicles.forEach((vehicle, index) => {
+    const marker = document.createElement("button");
+    const statusClass = vehicle.status.toLowerCase();
+    marker.type = "button";
+    marker.className = `map-marker ${statusClass} ${vehicle.id === selectedMapVehicleId ? "selected" : ""}`;
+    marker.style.left = `${22 + (index % 4) * 18}%`;
+    marker.style.top = `${36 + (Math.floor(index / 4) % 3) * 24}%`;
+    marker.textContent = vehicle.plate;
+    marker.title = `${vehicle.plate} — ${vehicle.status}`;
+    marker.setAttribute("aria-label", `${vehicle.plate}, ${vehicle.status}. Select for details`);
+    marker.addEventListener("click", () => {
+      selectedMapVehicleId = vehicle.id;
+      renderVehicleMap();
+    });
+    markerLayer.appendChild(marker);
+  });
+  renderMapVehicleDetails(vehicles.find((v) => v.id === selectedMapVehicleId));
+}
+
+function renderMapVehicleDetails(vehicle) {
+  const panel = document.getElementById("map-vehicle-details");
+  if (!panel) return;
+  if (!vehicle) {
+    panel.innerHTML = '<h3>VEHICLE DETAILS</h3><p class="map-empty">No vehicles to display. New pending entries will appear here.</p>';
+    return;
+  }
+  panel.innerHTML = `<h3>VEHICLE DETAILS</h3>
+    <div class="map-detail-row"><span>Plate number</span><strong>${vehicle.plate}</strong></div>
+    <div class="map-detail-row"><span>Category</span><strong>${translateCategory(vehicle.category)}</strong></div>
+    <div class="map-detail-row"><span>Destination</span><strong>${vehicle.unit}</strong></div>
+    <div class="map-detail-row"><span>Status</span><strong>${translateStatus(vehicle.status) === vehicle.status ? vehicle.status : translateStatus(vehicle.status)}</strong></div>
+    <div class="map-detail-row"><span>Record ID</span><strong>${vehicle.id}</strong></div>
+    <p class="map-empty">Select another marker to view a different vehicle.</p>`;
+}
+
 // ================= EDITABLE VEHICLE VERIFICATION QUEUE =================
 function renderVerificationQueue() {
   const container = document.getElementById("verification-queue-list");
@@ -501,12 +557,14 @@ function approveQueueItem(index) {
   updateBarrierButtonsText();
 
   renderVerificationQueue();
+  renderVehicleMap();
   renderHistoryTable();
 }
 
 function rejectQueueItem(index) {
   verificationQueue.splice(index, 1);
   renderVerificationQueue();
+  renderVehicleMap();
 }
 
 // Manual Guard PC Form
@@ -534,6 +592,7 @@ function handleManualVerify(event) {
 
   document.getElementById("manual-verify-form").reset();
   renderHistoryTable();
+  renderVehicleMap();
 }
 
 // ================= KIOSK SUBMISSION =================
@@ -560,6 +619,7 @@ function handleKioskSubmit(event) {
   });
 
   renderVerificationQueue();
+  renderVehicleMap();
 
   const feedback = document.getElementById("kiosk-feedback");
   feedback.classList.remove("hidden");
@@ -747,4 +807,5 @@ function panZoom(event) {
 // Initial Render
 document.addEventListener("DOMContentLoaded", () => {
   changeLanguage("en");
+  renderVehicleMap();
 });
